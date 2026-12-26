@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07080b">
-<meta name="description" content="Torn Command — browser-based ranked war and chain tools for Torn factions. Nothing installs, and your API key never leaves your browser.">
-<title>Torn Command — War &amp; chain tools for Torn</title>
+<meta name="description" content="Torn Command — ranked war and chain tools for Torn factions, plus daily Candle Shop data. Nothing installs, and your API key never leaves your browser.">
+<title>Torn Command — War, chain &amp; company tools for Torn</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fbbf24'/%3E%3Cstop offset='1' stop-color='%23818cf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='6' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%230b0c10' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 4.5l6.5 3.7v7.6L12 19.5l-6.5-3.7V8.2z'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -344,6 +344,8 @@
   .go{font-size:13px; font-weight:600; color:color-mix(in srgb, var(--c) 75%, #fff); display:flex; align-items:center; gap:6px;}
   .go svg.i{width:15px; height:15px; transition:transform .2s;}
   a.card:hover .go svg.i{transform:translateX(3px);}
+  .card.scarlet{--c:#fc7777; --c2:#b7394a;}
+  .card.scarlet .card-icon{color:#230607;}
   .card.solo{--c:#9d7bff; --c2:#6d48e8;}
   .card.command{--c:#6b7bff; --c2:#4450d6;}
   .card.chain{--c:#f5b42a; --c2:#c98a0c;}
@@ -384,7 +386,7 @@
   <section class="hero">
     <div class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="2.6"/></svg></div>
     <h1>Torn Command</h1>
-    <p class="lede">Ranked war and chain tools for Torn factions. Open one in your browser, paste your API key, and you're done — nothing to install.</p>
+    <p class="lede">Track ranked wars, monitor chains and compare Candle Shops. Open a tool in your browser. Scarlet Watch needs no visitor API key.</p>
     <div class="chips">
       <span class="chip"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Runs in your browser</span>
       <span class="chip"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Key never leaves your device</span>
@@ -395,7 +397,7 @@
   <div class="section-head">
     <div>
       <h2>For members</h2>
-      <p>Check your own numbers without asking leadership.</p>
+      <p>Check your war hits or explore the Candle Shop market.</p>
     </div>
   </div>
   <div class="cards">
@@ -412,6 +414,22 @@
       </ul>
       <div class="card-foot">
         <span class="req"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2"/></svg>Any Limited key</span>
+        <span class="go">Open <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </div>
+    </a>
+    <a class="card scarlet" href="scarlet-watch/">
+      <div class="card-top">
+        <div class="card-icon"><svg class="i" viewBox="0 0 24 24"><path d="M12 2c3 3 4 5 2 7s-6 0-5-3l1 1c1-1 2-3 2-5zM8 12h8v9H8zM5 21h14M3 8l2 1m14 0 2-1"/></svg></div>
+        <div><h3>Scarlet <span>Watch</span></h3><div class="aud">Candle Shop market</div></div>
+      </div>
+      <p>Compare Candle Shops across Torn and follow the jump from 6★ to 7★.</p>
+      <ul>
+        <li>Daily income and customer figures for every shop</li>
+        <li>Promotions, demotions and 28-day income charts</li>
+        <li>Weekly staff breakdowns by role</li>
+      </ul>
+      <div class="card-foot">
+        <span class="req"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>No key needed</span>
         <span class="go">Open <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </div>
     </a>
@@ -506,7 +524,7 @@
     <div class="ti"><svg class="i" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>
     <div>
       <h3>Your API key never leaves your browser</h3>
-      <p>These are static pages. Your key is only used to call <code>api.torn.com</code> directly from your own device. It is never sent to this site, stored on a server, or visible to anyone else. "Remember key" is off by default, and when you turn it on the key is only saved in this browser.</p>
+      <p>Scarlet Watch uses published figures and never asks for your key. In HitFeed and ChainFeed, your key is only used to call <code>api.torn.com</code> directly from your own device. It is never sent to this site, stored on a server, or visible to anyone else. "Remember key" is off by default, and when you turn it on the key is only saved in this browser.</p>
     </div>
   </div>
 

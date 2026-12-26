@@ -1,0 +1,60 @@
+name: Scarlet Watch
+on:
+  schedule:
+    - cron: '43 0 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/scarlet-watch.yml
+      - .github/scarlet/**
+permissions:
+  contents: write
+concurrency:
+  group: scarlet-watch-data
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Nyxii5/nyxii5.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Test offline and prepare collector
+        run: |
+          cp -R .github/scarlet "$RUNNER_TEMP/collector"
+          python3 -B "$RUNNER_TEMP/collector/test_watch.py"
+      - name: Check for the Public Torn key
+        id: config
+        env:
+          TORN_API_KEY: ${{ secrets.TORN_API_KEY }}
+        run: |
+          if [[ -z "$TORN_API_KEY" ]]; then
+            echo "::warning::Waiting for the TORN_API_KEY repository secret. No data published."
+          else
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open the data branch on this runner
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          if git ls-remote --exit-code --heads origin scarlet-data; then
+            git fetch --depth=1 origin refs/heads/scarlet-data
+            git switch --detach FETCH_HEAD
+          else
+            test "$?" = 2
+            git switch --orphan scarlet-data
+          fi
+      - name: Collect public Candle Shop data
+        if: steps.config.outputs.ready == 'true'
+        env:
+          TORN_API_KEY: ${{ secrets.TORN_API_KEY }}
+        run: python3 -I "$RUNNER_TEMP/collector/collect.py"
+      - name: Save only the public report and daily observations
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- latest.json days/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh Scarlet Watch for $(date -u +%F)"
+          git push origin HEAD:refs/heads/scarlet-data

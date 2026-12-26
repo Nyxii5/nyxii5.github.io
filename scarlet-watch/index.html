@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#101014">
+<meta name="robots" content="noindex,nofollow">
+<title>Scarlet Watch · Torn Candle Shops</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#101014;color:#f7f4ec;font:15px/1.5 system-ui,sans-serif;max-width:1080px;padding:0 24px 60px;color-scheme:dark;font-variant-numeric:tabular-nums}
+:root{--light:#bab8c2;--border:#33313b;--panel:#1a191f;--gold:#f3c58c;--red:#fc7777}
+[hidden]{display:none!important}header,.line,nav,.row,.search{display:flex;gap:12px;align-items:center;justify-content:space-between}
+header{padding:23px 0 18px;border-bottom:1px solid var(--border);font-weight:650}header a{font-size:13px;color:var(--light);text-decoration:none}
+svg{display:block}h1,h2,p,h3{margin:0}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.05em;line-height:1.2;margin:7px 0}
+h2{font-size:20px;letter-spacing:-.025em;margin:20px 0 6px}h3{font-size:16px}
+.over{color:var(--gold);letter-spacing:.15em;font-weight:700;font-size:11px;text-transform:uppercase}
+.hero{padding:28px 0 22px}p,small,footer{color:var(--light)}p{font-size:14px}small{font-size:13px}
+button,input,select{color:inherit;font:inherit;min-height:44px;border:1px solid var(--border);background:var(--panel);border-radius:9px;padding:8px 13px}
+button,summary,select{cursor:pointer}button:hover,summary:hover{color:var(--gold)}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+nav{gap:4px;border-bottom:1px solid var(--border);justify-content:flex-start}
+nav button{background:none;border:none;border-bottom:3px solid transparent;border-radius:0;font-weight:600;color:var(--light);padding:10px 18px}
+nav [aria-pressed=true]{border-color:var(--red);color:white}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);background:var(--panel);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.metric{padding:18px;border-left:1px solid var(--border)}.metric:first-child{border:0}.metric b{display:block;font-size:clamp(22px,3.6vw,32px);letter-spacing:-.03em;font-weight:600}
+.good{color:#7dd7bb}.bad{color:var(--red)}.gold{color:var(--gold)}
+.card{margin-top:16px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}.card h2{margin-top:0}
+.bars{margin:14px 0}.bar{display:grid;width:100%;grid-template-columns:42px 1fr 96px 68px;align-items:center;text-align:right;border:0;padding:4px 0;gap:14px;font-size:14px}
+.bar span:first-child{text-align:left;color:var(--gold);font-weight:700}.track{width:100%;background:#302e37;height:12px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;background:#9e808b;border-radius:3px}.focus i{background:#e46263}.top i{background:var(--gold)}
+.bar:hover{background:#26252d}.bar.labels{min-height:28px;color:var(--light);font-size:12px}
+.bar.labels span:first-child{color:inherit}.bar.labels span:nth-child(2){text-align:left}
+.row,details{border-bottom:1px solid var(--border);padding:14px 0}.row>div:first-child,.shopname{min-width:0;overflow-wrap:anywhere}
+.row>div:last-child{text-align:right;flex:none}.search{margin-top:18px;display:grid;grid-template-columns:1fr auto auto}
+input{min-width:0;width:100%}select,input{font-size:16px}details{padding:0}summary{list-style:none;display:grid;grid-template-columns:48px minmax(0,1fr) auto 14px;align-items:center;gap:9px;min-height:68px;padding:8px 1px}
+summary::-webkit-details-marker{display:none}summary:after{content:'+';color:var(--light);font-size:19px}details[open] summary:after{content:'−'}
+summary small,.row small{display:block}summary b:last-child{text-align:right}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats span{display:block}.detail{border-radius:12px;background:var(--panel);margin-bottom:12px;padding:16px}
+.detail p{margin-top:12px}.spark{display:flex;gap:3px;align-items:end;height:58px;margin:10px 0 4px}.spark i{flex:1;background:#e66d71;border-radius:2px;min-height:2px}
+.spark i.missing{background:#4e4b55}.line{flex-wrap:wrap}#more{margin-top:14px;width:100%}footer{margin-top:24px;font-size:12px;border-top:1px solid var(--border);padding:16px 0}
+#warning{color:var(--gold);margin-top:6px}#status{max-width:60ch}#count{margin-top:12px}
+@media(max-width:650px){body{padding:0 16px 34px}header{padding:16px 0}.hero{padding:20px 0}.card{padding:14px}.metrics{grid-template-columns:1fr 1fr}.metric{padding:13px}.metric:nth-child(odd){border-left:none}.metric:nth-child(n+3){border-top:1px solid var(--border)}
+nav button{flex:1;font-size:14px;padding:10px 0}.bar{grid-template-columns:30px 1fr 76px 46px;gap:9px;font-size:13px}.search{grid-template-columns:1fr 1fr;gap:8px}.search input{grid-column:1/-1}.search select{padding:8px;min-width:0}summary{grid-template-columns:33px 1fr auto 12px;gap:7px;font-size:14px}small{font-size:12px}.row{font-size:14px}.row small{max-width:43vw}#reload{font-size:13px;padding:6px 10px}}
+</style>
+</head>
+<body>
+<header>
+<div class="line"><svg width="27" height="34" viewBox="0 0 30 38" aria-hidden="true"><path fill="#fd7166" d="M14 0C25 9 23 19 15 19 4 19 8 10 11 7c-1 4 1 5 1 5C15 9 15 5 14 0Z"/><path fill="#ffcf91" d="M16 10q-8 9-1 9 5-1 1-9Z"/><rect fill="#dd565f" x="8" y="21" width="14" height="13" rx="2"/><path d="M4 36h22M1 14l4 1m20 0 4-1" stroke="#ffcf91" stroke-width="2" stroke-linecap="round"/></svg><a href="../" style="color:inherit;font-size:16px" aria-label="Scarlet Watch · Back to Torn Command">Scarlet Watch</a></div>
+<button id="reload">Refresh ↻</button>
+</header>
+<main>
+<section class="hero"><div class="over">Torn · Company research</div><h1>Candle Shop market</h1>
+<p id="status" role="status">Loading the latest public snapshot…</p><p id="warning"></p></section>
+<noscript>Enable JavaScript to load the public report.</noscript>
+<div id="report" hidden>
+<div class="metrics" id="metrics"></div>
+<nav aria-label="Views">
+<button data-view="overview" aria-pressed="true">Overview</button>
+<button data-view="moves" aria-pressed="false">Star changes</button>
+<button data-view="shops" aria-pressed="false">Shops</button>
+</nav>
+<section id="overview">
+<div class="card"><h2>Weekly income by rating</h2><p>Tap a row to compare shops at that rating. Medians include inactive listings.</p>
+<div id="bars" class="bars"></div>
+<p id="gap"></p></div>
+<div class="card"><h2>How common is the 3–5 lineup?</h2><p>3 Chandlers, 5 Salespeople, 1 Trainer and 1 Quality Controller.</p><h2 id="lineup" class="gold" style="margin-top:12px"></h2><p id="checks"></p></div>
+<h2>Recent 6★ and 7★ moves</h2><div id="highlights"></div>
+</section>
+<section id="moves" hidden>
+<h2>Changes between daily snapshots</h2>
+<p>Only consecutive files count. A Sunday change usually appears on Monday. Income is the rolling seven-day total in the new file.</p>
+<select id="kind" aria-label="Star changes" style="margin-top:14px"><option value="both">6★ ↔ 7★</option><option value="up">All promotions</option><option value="down">All demotions</option><option value="all">Every change</option></select>
+<div id="changes"></div>
+</section>
+<section id="shops" hidden>
+<div class="search"><input type="search" placeholder="Search by shop name or ID" aria-label="Company name or ID" id="query"><select aria-label="Star rating" id="stars"><option value="">All ratings</option></select><select aria-label="Sort shops" id="sort"><option value="weekly_income">Top revenue</option><option value="low">Low revenue</option><option value="days_old">Youngest</option><option value="weekly_customers">Most visits</option></select></div>
+<p id="count"></p><div id="list"></div><button id="more" hidden>Show more</button>
+</section>
+</div></main>
+<footer>Public Torn API data · Scheduled daily at 00:43 TCT. Times may vary. Role totals refresh separately each week. Revenue is before expenses. The figures cannot establish a guaranteed promotion threshold. No API key is needed to view this page.</footer>
+<script src="watch.js" defer></script></body></html>
