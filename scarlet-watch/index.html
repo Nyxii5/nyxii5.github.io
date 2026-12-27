@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://raw.githubusercontent.com https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#101014">
 <meta name="robots" content="noindex,nofollow">
 <title>Scarlet Watch · Torn Candle Shops</title>
@@ -41,6 +41,29 @@ summary small,.row small{display:block}summary b:last-child{text-align:right}.st
 #warning{color:var(--gold);margin-top:6px}#status{max-width:60ch}#count{margin-top:12px}
 @media(max-width:650px){body{padding:0 16px 34px}header{padding:16px 0}.hero{padding:20px 0}.card{padding:14px}.metrics{grid-template-columns:1fr 1fr}.metric{padding:13px}.metric:nth-child(odd){border-left:none}.metric:nth-child(n+3){border-top:1px solid var(--border)}
 nav button{flex:1;font-size:14px;padding:10px 0}.bar{grid-template-columns:30px 1fr 76px 46px;gap:9px;font-size:13px}.search{grid-template-columns:1fr 1fr;gap:8px}.search input{grid-column:1/-1}.search select{padding:8px;min-width:0}summary{grid-template-columns:33px 1fr auto 12px;gap:7px;font-size:14px}small{font-size:12px}.row{font-size:14px}.row small{max-width:43vw}#reload{font-size:13px;padding:6px 10px}}
+nav{flex-wrap:wrap}nav button{flex:1}nav button{padding:10px 11px;white-space:nowrap}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}
+.filters label{font-size:13px;color:var(--light);min-width:0}
+.filters select,.filters input{display:block;color:#f7f4ec;width:100%;margin-top:5px;padding:8px}
+.summary,#archiveStatus{margin:12px 0}.summary,#storage{color:var(--gold)}
+.gridtable{width:100%;font-size:14px;text-align:right;border-collapse:collapse;margin:12px 0}
+.gridtable th,.gridtable td{padding:9px 5px;border-bottom:1px solid var(--border)}
+.gridtable th{font-size:12px;color:var(--light);font-weight:500}
+.gridtable :is(td,th):first-child{text-align:left}
+.scroll{overflow:auto}.scroll table{white-space:nowrap}
+.archive{border-top:1px solid var(--border);padding-top:14px;margin-top:16px}
+.archive h3{margin-top:16px}.archive .amount{font-size:22px;color:var(--gold);font-weight:650}
+.archive .line,.historyRow{margin-top:10px}.archive button,.historyRow button{background:#242129}
+.historyRow{padding:10px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.historyRow p{margin-top:5px}.historyRow button{text-align:left}
+button[aria-pressed=true].save{color:#7dd7bb;border-color:#53816e}
+.chart{width:100%;height:88px;margin:12px 0 6px;background:#131218;border-radius:6px}
+button.more{width:100%;margin:12px 0}.profileNote{margin:8px 0 0;color:var(--light)}
+@media(max-width:650px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:8px 2px;font-size:13px}nav button:last-child{grid-column:1/-1}
+.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters select{font-size:14px}
+.gridtable{font-size:12px}.gridtable td,.gridtable th{padding:7px 3px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));overflow-wrap:anywhere}
+.detail{padding:12px}.shopname small{line-height:1.45}.archive .amount{font-size:19px}}
 </style>
 </head>
 <body>
@@ -50,12 +73,16 @@ nav button{flex:1;font-size:14px;padding:10px 0}.bar{grid-template-columns:30px 
 </header>
 <main>
 <section class="hero"><div class="over">Torn · Company research</div><h1>Candle Shop market</h1>
-<p id="status" role="status">Loading the latest public snapshot…</p><p id="warning"></p></section>
+<p id="status" role="status">Loading the latest public snapshot…</p><p id="archiveStatus" role="status"></p><p id="warning"></p></section>
 <noscript>Enable JavaScript to load the public report.</noscript>
 <div id="report" hidden>
 <div class="metrics" id="metrics"></div>
 <nav aria-label="Views">
 <button data-view="overview" aria-pressed="true">Overview</button>
+<button data-view="young" aria-pressed="false">Young shops</button>
+<button data-view="watchlist" aria-pressed="false">Watchlist</button>
+<button data-view="promotions" aria-pressed="false">Promotions</button>
+<button data-view="staffing" aria-pressed="false">Staffing</button>
 <button data-view="moves" aria-pressed="false">Star changes</button>
 <button data-view="shops" aria-pressed="false">Shops</button>
 </nav>
@@ -66,6 +93,49 @@ nav button{flex:1;font-size:14px;padding:10px 0}.bar{grid-template-columns:30px 
 <div class="card"><h2>How common is the 3–5 lineup?</h2><p>3 Chandlers, 5 Salespeople, 1 Trainer and 1 Quality Controller.</p><h2 id="lineup" class="gold" style="margin-top:12px"></h2><p id="checks"></p></div>
 <h2>Recent 6★ and 7★ moves</h2><div id="highlights"></div>
 </section>
+<section id="young" hidden>
+<h2>Young shops</h2>
+<p>Follow new companies from their first appearance. Totals add daily sales once per date. A day-zero history can still have gaps.</p>
+<div class="line summary"><button id="cohort">All day-zero histories</button><button id="recent">Current up to 90 days</button></div>
+<div class="filters">
+<label>Company age<select id="age"><option value="0">Day zero today</option><option value="7">Up to 7 days</option><option value="30">Up to 30 days</option><option value="90" selected>Up to 90 days</option><option value="180">Up to 180 days</option><option value="all">Any age</option></select></label>
+<label>First sighting<select id="origin"><option value="all">Any start</option><option value="zero">Seen at day zero</option><option value="full">Day zero, no gaps</option></select></label>
+<label>Order by<select id="rank"><option value="weekly">Weekly sales</option><option value="age">Youngest</option><option value="total">Cumulative sales</option><option value="gain">Weekly sales growth</option><option value="stars">Stars</option></select></label>
+<label>Listings<select id="live"><option value="now">Current</option><option value="both">Include missing</option><option value="past">Missing only</option></select></label>
+</div>
+<input id="yquery" aria-label="Find young shops" placeholder="Find by name or ID" type="search">
+<p class="summary" id="ysummary"></p><div id="youngList"></div>
+</section>
+<section id="promotions" hidden>
+<h2>Promotion analysis</h2>
+<p>Compare all matched Sunday and Monday snapshots. Filters use Sunday’s age and seven-day sales. The same shop can appear in multiple reviews.</p>
+<div class="filters">
+<label>Starting stars<select id="tier"></select></label>
+<label>Age from (days)<input type="number" min="0" id="amin" placeholder="0"></label>
+<label>Age to (days)<input type="number" min="0" id="amax" placeholder="Any"></label>
+<label>Weekly $m from<input type="number" min="0" step="0.1" id="wmin" placeholder="0"></label>
+<label>Weekly $m to<input type="number" min="0" step="0.1" id="wmax" placeholder="Any"></label>
+<label>History<select id="reliable"><option value="all">All histories</option><option value="yes">Day zero, no gaps</option></select></label>
+</div>
+<div class="line"><button id="reset">Clear filters</button><button id="early">Under 180 days · $6.5m+ at 6★</button></div>
+<div class="card" id="compare"></div>
+<h2>Review history</h2>
+<select id="result" aria-label="Review result"><option value="all">Every result</option><option value="up">Promoted</option><option value="same">Stayed</option><option value="down">Demoted</option></select>
+<div id="pairs"></div>
+</section>
+<section id="staffing" hidden>
+<h2>Staffing history</h2>
+<p>Counts come from dated role checks. Each change falls between two checks. Compare the trailing week at the earlier check with the seven days after the new check. Other factors can affect sales.</p>
+<div class="filters"><label>Show<select id="staffMode"><option value="changes">Role changes</option><option value="ready">With follow-up</option><option value="all">All checked shops</option></select></label>
+<label>Shop name or ID<input type="search" id="staffQuery" placeholder="Search rosters"></label></div>
+<p class="summary" id="staffSummary"></p><div id="staffList"></div>
+</section>
+<section id="watchlist" hidden>
+<h2>Watchlist</h2>
+<p>Follow by company ID, even after a rename. Your selections stay in this browser. Open a shop to see its full history.</p>
+<div class="line summary"><button id="examples">Add 8 launch examples</button><button id="browse">Browse shops</button></div>
+<p id="storage" role="status"></p><div id="saved"></div>
+</section>
 <section id="moves" hidden>
 <h2>Changes between daily snapshots</h2>
 <p>Only consecutive files count. A Sunday change usually appears on Monday. Income is the rolling seven-day total in the new file.</p>
@@ -73,9 +143,9 @@ nav button{flex:1;font-size:14px;padding:10px 0}.bar{grid-template-columns:30px 
 <div id="changes"></div>
 </section>
 <section id="shops" hidden>
-<div class="search"><input type="search" placeholder="Search by shop name or ID" aria-label="Company name or ID" id="query"><select aria-label="Star rating" id="stars"><option value="">All ratings</option></select><select aria-label="Sort shops" id="sort"><option value="weekly_income">Top revenue</option><option value="low">Low revenue</option><option value="days_old">Youngest</option><option value="weekly_customers">Most visits</option></select></div>
+<div class="search"><input type="search" placeholder="Search by shop name or ID" aria-label="Company name or ID" id="query"><select aria-label="Star rating" id="stars"><option value="">All ratings</option></select><select aria-label="Sort shops" id="sort"><option value="weekly_income">Top revenue</option><option value="total">Cumulative sales</option><option value="low">Low revenue</option><option value="days_old">Youngest</option><option value="weekly_customers">Most visits</option></select></div>
 <p id="count"></p><div id="list"></div><button id="more" hidden>Show more</button>
 </section>
 </div></main>
-<footer>Public Torn API data · Scheduled daily at 00:43 TCT. Times may vary. Role totals refresh separately each week. Revenue is before expenses. The figures cannot establish a guaranteed promotion threshold. No API key is needed to view this page.</footer>
-<script src="watch.js" defer></script></body></html>
+<footer>Public Torn API data · Scheduled daily at 00:43 TCT. Times may vary. Role checks run every three to seven days where available. Revenue is before expenses. The figures cannot establish a guaranteed promotion threshold. No API key is needed to view this page.</footer>
+<script src="history.js?v=2" defer></script><script src="watch.js?v=2" defer></script></body></html>

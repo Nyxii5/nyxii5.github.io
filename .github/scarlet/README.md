@@ -19,3 +19,13 @@ A refresh fills missing days from the last 28 dates. Earlier daily files remain 
 The workflow can write repository contents. It only pushes fast-forward commits to scarlet-data. Code for the collector is copied from main before switching branches. The Pages site continues publishing from the existing main branch. For a failed run, check the Actions log, correct any key or permission issue and rerun. Do not disable branch protections on main. To pause, disable this workflow in Actions. Deleting the secret stops collection but does not remove historical publications.
 
 Run the offline tests with Python 3.10+ using `python3 .github/scarlet/test_watch.py`. See [Torn API rules](https://www.torn.com/api.html) and [OpenAPI](https://www.torn.com/swagger/openapi.json).
+
+## Research views
+
+The runner rebuilds `days/months/YYYY-MM.json.gz` from all saved daily observations, including backfilled days outside the recent chart. Each download contains a last-known name per ID and date-indexed rows of ID, age, stars, employees hired, daily sales, rolling weekly sales and optionally role counts observed that day. The archive manifest in `latest.json` lists the month, revision and number of dates. The dashboard checks revisions before combining files.
+
+Cumulative revenue adds daily income once per company ID and UTC date. A complete record starts at reported age zero and has no missing calendar dates through the observation. Age can repeat or skip. Missing listings keep their last observation and do not count as zero sales. Open Young shops and choose Any age, Seen at day zero and Include missing to study the entire cohort. Individual profiles include the full ledger and first observed staffing and star milestones. Sunday reviews pair consecutive Sunday and Monday files. All comparison filters apply to Sunday, including the cumulative total through Sunday. Multiple reviews may represent one shop.
+
+The collector prioritises shops up to 30 days old and those up to 180 days old with eight or more employees. It aims for checks every three days in those groups and weekly elsewhere, subject to availability and a maximum of 350 roster checks per run. Changes compare consecutive observed role counts, with no inferred switch dates. The earlier check’s trailing weekly revenue is compared with the trailing week seven dates after the later check. Watchlist IDs live in the visitor’s browser only. The list does not change the public collection schedule.
+
+Run the browser accounting tests with `node --test .github/scarlet/test_history.cjs` from the main checkout.
