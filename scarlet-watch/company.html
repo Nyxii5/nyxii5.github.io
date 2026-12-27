@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src https://api.torn.com https://raw.githubusercontent.com https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>My company · Scarlet Watch</title><link rel="stylesheet" href="research.css">
+<script defer src="research.js"></script><script defer src="employer.js"></script><script defer src="company.js"></script></head>
+<body><header><a href="./">← Scarlet Watch</a><a href="profit.html">Profit estimates ↗</a><button id="clear">Clear session</button></header>
+<main><div class="over">Private workspace · Read only</div>
+<h1>My company</h1>
+<p>Follow your current employer and see what changes when you become a director. Each refresh checks your job again. Public company history is collected daily even when this page is closed.</p>
+<section class="panel">
+<h2>Connect to Torn</h2>
+<table id="terms"><tbody>
+<tr><td>Purpose</td><td>Review your employment, company performance and estimated operating costs.</td></tr>
+<tr><td>Access</td><td>Use a dedicated <a target="_blank" rel="noopener noreferrer" href="https://www.torn.com/preferences.php#tab=api">Limited key ↗</a> or a Custom key for user job, jobpoints, workstats and company profile, employees, stock, news, applications and incomechart. Public keys only show basic data. Full access is unnecessary.</td></tr>
+<tr><td>Key storage</td><td>Held in tab memory until you clear or leave. Sent only to api.torn.com in the authorization header.</td></tr>
+<tr><td>Data storage</td><td>Session only by default. Optional encrypted daily totals stay in this browser for up to 365 saved dates per employer and key. No employee records, news, application text or API keys are saved.</td></tr>
+<tr><td>Sharing</td><td>Nobody else receives private results. GitHub serves the same public archive and stock catalogue to everyone. Your employer and key are never included in those requests.</td></tr>
+</tbody></table>
+<label>Torn API key<input type="password" id="key" placeholder="16 characters" maxlength="16" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+<div class="flex"><label><input type="checkbox" id="save">Save daily totals on this device</label>
+<label><input type="checkbox" id="auto">Refresh daily at 18:30 TCT while open</label></div>
+<p>Use the same key to unlock saved totals. A new key starts a new history. A repeat on the same TCT date replaces that date. Daily refresh waits for this tab to be visible and connected.</p>
+<div class="flex"><button class="primary" id="load">Load my company</button><button id="stop" hidden>Stop</button></div>
+<p id="status" role="status" class="status">No key loaded.</p></section>
+<div id="workspace" hidden>
+<section class="panel"><div class="over" id="role"></div><h2 id="name"></h2><div id="summary"></div>
+<details><summary>Access report and returned fields</summary><div id="access"></div><div id="raw"></div></details></section>
+<section class="panel"><h2>Today’s operating estimate</h2><div id="model"></div>
+<div class="filters" id="assumptions">
+<label>Fallback daily wage / person<input id="wage" type="number" min="0" required value="50000"></label>
+<label>Fallback advertising / day<input id="ads" type="number" min="0" required value="200000"></label>
+<label>Bonus per person / 30 days<input id="bonus" type="number" min="0" required value="300000"></label>
+<label>Other costs / day<input id="other" type="number" min="0" required value="0"></label>
+<label>Stock bought (%)<input id="bought" type="number" min="0" max="100" step="any" required value="100"></label>
+<label>Stock cost override (% of sales)<input id="rate" type="number" min="0" step="any" placeholder="From stock or catalogue"></label>
+</div><div id="result"></div>
+<p>Stock consumed is valued at current replacement costs. Free production, discounts, timing and changes to payroll or ads can move the actual result. The override replaces the entire stock estimate. Startup costs, perks and train sales are excluded.</p></section>
+<section class="panel"><h2>Daily history</h2><div id="history"></div>
+<div class="flex"><button id="record">Save today’s totals</button><button id="erase">Erase saved totals</button></div><p id="saved" role="status"></p>
+<p>Saved totals include the company name, role, JP, rating, sales, customers, staffing totals, efficiency, popularity, environment, trains, advertising, funds, model inputs and estimated costs. Clear session keeps encrypted history. Erase removes this employer’s history for this key.</p>
+<details open><summary>Public observations · Last 30 days</summary><div id="public"></div></details></section>
+<section class="panel"><h2>Employees</h2><div id="team"></div></section>
+<section class="panel"><h2>Inventory</h2><div id="inventory"></div></section>
+<section class="panel"><h2>Company income history</h2><div id="income"></div></section>
+<section class="panel"><h2>Recent company news</h2><div id="news"></div></section>
+<section class="panel"><h2>Applications</h2><div id="apps"></div></section>
+</div>
+<footer><a href="https://www.torn.com/api.html">Torn API terms ↗</a> · One request at a time, at least 4.1 seconds apart. Refresh can take around 40 seconds. Each section depends on your role and key permissions.</footer></main></body></html>
