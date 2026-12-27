@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://api.torn.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101014">
+<title>Recruitment · Scarlet Watch</title>
+<style>
+*{box-sizing:border-box}body{color-scheme:dark;background:#101014;color:#faf6f0;font:15px/1.5 system-ui,sans-serif;margin:auto;max-width:1030px;padding:0 22px 48px;font-variant-numeric:tabular-nums}
+header,.flex{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header{padding:16px 0;border-bottom:1px solid #35323d}a{color:#ffce96;text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;font-size:16px;min-height:44px;padding:9px 12px;border:1px solid #494450;border-radius:9px;background:#211f27;color:inherit;min-width:0}
+input,select{width:100%;display:block;color:#fff;margin-top:5px}label{min-width:0;font-size:13px;color:#d0cbd7}
+button{cursor:pointer;font-weight:600;font-size:14px}button:disabled{opacity:.56;cursor:default}
+button:hover:enabled{border-color:#ffb788}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #ffbf80}
+.primary{background:#fa8378;color:#291318;border-color:transparent}.over{font-size:11px;color:#ffca8b;text-transform:uppercase;font-weight:700;letter-spacing:.16em;margin-top:25px}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,5vw,42px);letter-spacing:-.045em;line-height:1.14;margin:8px 0}h2{font-size:19px}
+p,small,footer{color:#c0bbc8}p{font-size:14px;max-width:82ch;margin:6px 0}small{font-size:13px}
+.panel{background:#1b1920;border:1px solid #34313b;padding:18px;border-radius:14px;margin:18px 0}
+#entry{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:15px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}.wide{grid-column:span 2}
+#message,#progress{color:#ffcc8e;overflow-wrap:anywhere}.verified{color:#86dfbd}.checked{color:#ffbcab}
+.player{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid #35323d;padding:15px 0;overflow-wrap:anywhere}
+.player small{display:block;margin-top:4px}.player a{font-size:16px;font-weight:650}
+#more{width:100%;margin-top:16px}footer{margin-top:25px;font-size:13px}#key{letter-spacing:.12em}
+[hidden]{display:none!important}
+@media(max-width:700px){body{padding:0 14px 36px}.panel{padding:14px}.filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#entry{grid-template-columns:1fr}.player{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}.player>div:nth-child(2){grid-row:2;grid-column:span 2}.player button{grid-row:1;grid-column:2}button,select{padding:9px 8px}select{font-size:14px}}
+</style>
+</head>
+<body>
+<header><a href="./">← Scarlet Watch</a><button id="clear">Clear session</button></header>
+<main>
+<div class="over">Company recruitment</div>
+<h1>Find available players</h1>
+<p>Torn’s daily snapshot lists players active during the 24 hours before it was taken. We exclude company employees, city workers and federal jail entries. Use Check to confirm a player still has no job and was active within the last 24 hours.</p>
+<section class="panel">
+<h2>Private session</h2>
+<p>Use a <a href="https://www.torn.com/preferences.php#tab=api" target="_blank" rel="noopener noreferrer">Torn Public API key ↗</a>. Your key goes directly to Torn. This tab holds the key and results in memory only. Nothing is saved to GitHub, sent to other users or stored by Scarlet Watch.</p>
+<p>Load makes one user snapshot request. Each individual check requests public profile and job information. No automatic messages or invitations.</p>
+<div id="entry"><label>Torn Public key<input id="key" type="password" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Torn Public API key"></label><button id="fetch" class="primary">Load candidates</button></div>
+<p id="message" role="status">No key loaded.</p>
+</section>
+<noscript>Enable JavaScript to load the snapshot from Torn.</noscript>
+<section id="workspace" hidden>
+<div class="flex"><h2>Candidate filters</h2><button id="reset">Reset filters</button></div>
+<div class="filters" id="filters">
+<label class="wide">Player name or ID<input type="search" id="query" placeholder="Search this list" autocomplete="off"></label>
+<label>Minimum level<input type="number" min="1" max="100" id="low" placeholder="Any"></label>
+<label>Maximum level<input type="number" min="1" max="100" id="high" placeholder="Any"></label>
+<label>Age from (days)<input type="number" min="0" id="young" placeholder="Any"></label>
+<label>Age to (days)<input type="number" min="0" id="old" placeholder="Any"></label>
+<label>Faction<select id="faction"><option value="">Any</option><option value="no">No faction</option><option value="yes">In a faction</option></select></label>
+<label>Minimum awards<input id="awards" min="0" type="number" placeholder="Any"></label>
+<label class="wide">Availability<select id="state"><option value="available">Snapshot matches + verified</option><option value="verified">Verified within 10 minutes</option><option value="pending">Needs a check</option><option value="excluded">Failed latest check</option></select></label>
+<label class="wide">Order by<select id="sort"><option value="level">Highest level</option><option value="low">Lowest level</option><option value="last">Last active (checked first)</option><option value="awards">Most awards</option><option value="time">Most time played</option><option value="age">Oldest account</option><option value="young">Newest account</option><option value="name">Name A–Z</option></select></label>
+</div>
+<div class="flex"><h2 id="count" aria-live="polite"></h2><button id="batch">Check next 10</button><button id="stop" hidden>Stop checks</button></div>
+<p id="progress" role="status"></p>
+<p>Checks run one at a time, at least 4.1 seconds apart. Failed checks move out of the available list. Check again before making an offer. A player’s profile opens only when you tap their name.</p>
+<div id="people"></div><button id="more" hidden>Show more</button>
+</section>
+</main>
+<footer>Working stats and employee effectiveness merits are unavailable in these public records. Ask interested players directly. Respect Torn’s <a href="https://www.torn.com/rules.php" target="_blank" rel="noopener noreferrer">rules on messaging</a> and <a href="https://www.torn.com/api.html" target="_blank" rel="noopener noreferrer">API terms</a>.</footer>
+<script defer src="recruit.js"></script></body></html>

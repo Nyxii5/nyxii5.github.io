@@ -44,10 +44,10 @@ class Torn:
         self.open = urllib.request.build_opener(NoRedirect()).open
         self.next_at = 0
 
-    def fetch(self, path, section="company", **params):
+    def fetch(self, path, **params):
         query = urllib.parse.urlencode(dict(comment="ScarletWatch", **params))
         request = urllib.request.Request(
-            "https://api.torn.com/v2/" + section + ("/" + path if path else "") + "?" + query,
+            "https://api.torn.com/v2/company/" + path + "?" + query,
             headers={"Authorization": "ApiKey " + self.key, "User-Agent": "ScarletWatch/2.0"})
         for attempt in range(3):
             time.sleep(max(0, self.next_at - time.monotonic()))
@@ -235,31 +235,6 @@ def market_days(history, api, day):
     return snapshots
 
 
-def recruitment_check(api):
-    # First deployment only. Check CSV compatibility without logging or retaining player data.
-    csv_rows = csv.DictReader(io.StringIO(api.fetch("snapshot", section="user"), newline=""))
-    if not {"id","name","job","company","level","signed_up","fed","time_played","awards"}.issubset(csv_rows.fieldnames or []):
-        raise Failed("Unexpected user header.")
-    count = total = malformed = 0
-    example = None
-    for r in csv_rows:
-        total += 1
-        if None in r or None in r.values() or not r["id"].isdigit() or not r["signed_up"].isdigit():
-            malformed += 1
-            continue
-        if r["company"].strip().lower() in ("", "0", "none", "null") and r["job"].strip().lower() in (
-                "", "0", "none", "null", "unemployed") and r["fed"].strip().lower() in ("", "0", "false"):
-            count += 1
-            if not example:
-                example = r["id"]
-    print("Recruitment schema check, rows / candidates / malformed:", total, count, malformed)
-    if example:
-        result = json.loads(api.fetch("", section="user", id=example, selections="profile,job"))
-        ok = (str(result["profile"]["id"]) == example and "job" in result and
-              isinstance(result["profile"]["last_action"]["timestamp"], int))
-        print("Public profile and job schema valid:", ok)
-
-
 def run(root, api, day):
     # Daily files are append-only. Store the minimum public subset, never raw API responses.
     history = root / "days"
@@ -268,7 +243,6 @@ def run(root, api, day):
     previous = json.loads(dest.read_bytes()) if dest.exists() else {}
     if previous.get("date", "") > str(day):
         raise Failed("Refusing to publish an older report.")
-    initial = not (history / "market" / "index.json").exists()
     snapshots = market_days(history, api, day)
     latest = snapshots[day]
     old = {str(row["id"]): row for row in previous.get("shops", [])}
@@ -305,11 +279,6 @@ def run(root, api, day):
     payload = packed(dict(version=1, date=str(day), coverage=len(snapshots), shops=shops, moves=moves,
                           archive=archive(history, day)))
     dest.write_bytes(payload)
-    if initial and os.environ.get("GITHUB_EVENT_NAME") == "push" and isinstance(api, Torn):
-        try:
-            recruitment_check(api)
-        except Exception as exc:
-            print("::warning::Recruitment validation unavailable:", type(exc).__name__)
     print(len(shops), "shops,", len(moves), "observed changes,", len(roles), "role summaries")
 
 

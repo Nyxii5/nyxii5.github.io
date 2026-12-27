@@ -21,6 +21,12 @@ const planned = c => c.Chandler===3 && c.Salesperson===5 && c.Trainer===1 &&
   c['Quality Controller']===1 && Object.keys(c).length===4;
 let current, filtered = [], shown = 0;
 function view(id) {
+  const market=id==='industries';
+  byId('metrics').hidden=market;
+  byId('archiveStatus').hidden=market;
+  byId('status').hidden=market;
+  document.querySelector('.hero h1').textContent=market?'Company market':'Candle Shop market';
+  if(market)Industries.open();
   if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
   for (const tab of document.querySelectorAll('[data-view]')) {
     const selected = tab.dataset.view === id;
@@ -471,5 +477,6 @@ byId('query').oninput=filterShops;
 byId('stars').onchange=byId('sort').onchange=filterShops;
 byId('kind').onchange=filterMoves;
 byId('more').onclick=more;
+Industries.init();
 byId('reload').onclick=load;
 load();

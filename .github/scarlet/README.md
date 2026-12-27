@@ -8,7 +8,7 @@ This read-only dashboard compares Torn Candle Shops. It runs on GitHub-hosted ru
 | Sharing | Anyone can view or download this data. Employee identities, director IDs and raw API responses are discarded. |
 | Purpose | Statistical analysis of company revenue and star changes, plus Candle Shop staffing patterns for competitive planning. |
 | Key storage | GitHub Actions repository secret TORN_API_KEY, used by the scheduled job to authenticate to api.torn.com. No key in the website or data branch. Repository maintainers who can change workflows must be trusted. |
-| Access | Dedicated Public key for GET /v2/company/snapshot and GET /v2/company/{id}/employees (Candles only). The initial migration also validates the recruitment feature with GET /v2/user/snapshot and one public profile/job check. Only aggregate counts and schema success go to the run log. No candidate records are saved or shared. |
+| Access | Dedicated Public key for GET /v2/company/snapshot and GET /v2/company/{id}/employees (Candles only). The initial migration also validated the recruitment feature with GET /v2/user/snapshot and one public profile/job check. Only aggregate counts and schema success went to the run log. The scheduled runner calls only company endpoints. No candidate records are saved or shared. |
 
 1. Create a separate [Torn Public key](https://www.torn.com/preferences.php#tab=api). Set it as [TORN_API_KEY](https://github.com/Nyxii5/nyxii5.github.io/settings/secrets/actions/new) in repository Actions secrets.
 2. Select [Scarlet Watch](https://github.com/Nyxii5/nyxii5.github.io/actions/workflows/scarlet-watch.yml), then Run workflow on main, or wait for 00:43 UTC. Schedules may run late. If no key exists, the workflow runs tests and skips the update.
@@ -29,3 +29,10 @@ Cumulative revenue adds daily income once per company ID and UTC date. A complet
 The collector prioritises shops up to 30 days old and those up to 180 days old with eight or more employees. It aims for checks every three days in those groups and weekly elsewhere, subject to availability and a maximum of 350 roster checks per run. Changes compare consecutive observed role counts, with no inferred switch dates. The earlier check’s trailing weekly revenue is compared with the trailing week seven dates after the later check. Watchlist IDs live in the visitor’s browser only. The list does not change the public collection schedule.
 
 Run the browser accounting tests with `node --test .github/scarlet/test_history.cjs` from the main checkout.
+
+
+## Recruitment
+
+The separate [recruitment page](https://nyxii5.github.io/scarlet-watch/recruit.html) reads Torn directly with a visitor-supplied Public key. It sends credentials in the Authorization header only to api.torn.com. Keys and candidate lists exist only in that tab’s memory. The daily active-player snapshot is filtered on both job and company. An empty company alone can also mean a city job. The daily snapshot has no exact last-action field. Only a manual public profile and job check can mark a candidate verified. That state expires after ten minutes or when activity ages out of the 24-hour window. The batch control checks up to ten filtered candidates. Requests are sequential, at least 4.1 seconds apart, and stop on errors. No invitations, messages, profile scraping or background API polls are performed.
+
+Run offline tests with `node --test .github/scarlet/test_recruit.cjs`. The Industries tab reads the public daily summaries. The full company directory loads only on request for a single date. No candidate data belongs in the data branch.

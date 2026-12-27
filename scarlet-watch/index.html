@@ -59,11 +59,14 @@ nav{flex-wrap:wrap}nav button{flex:1}nav button{padding:10px 11px;white-space:no
 button[aria-pressed=true].save{color:#7dd7bb;border-color:#53816e}
 .chart{width:100%;height:88px;margin:12px 0 6px;background:#131218;border-radius:6px}
 button.more{width:100%;margin:12px 0}.profileNote{margin:8px 0 0;color:var(--light)}
-@media(max-width:650px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:8px 2px;font-size:13px}nav button:last-child{grid-column:1/-1}
+@media(max-width:650px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:8px 2px;font-size:13px}
 .filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters select{font-size:14px}
 .gridtable{font-size:12px}.gridtable td,.gridtable th{padding:7px 3px}
 .stats{grid-template-columns:repeat(2,minmax(0,1fr));overflow-wrap:anywhere}
 .detail{padding:12px}.shopname small{line-height:1.45}.archive .amount{font-size:19px}}
+nav a{font-size:14px;text-decoration:none;text-align:center;padding:11px 4px;color:var(--gold);font-weight:600}
+nav a:hover{text-decoration:underline}#marketTable{margin-bottom:20px}#industrySummary{color:var(--gold)}
+@media(min-width:651px){nav button{font-size:14px;padding:10px 6px}}
 </style>
 </head>
 <body>
@@ -76,7 +79,7 @@ button.more{width:100%;margin:12px 0}.profileNote{margin:8px 0 0;color:var(--lig
 <p id="status" role="status">Loading the latest public snapshot…</p><p id="archiveStatus" role="status"></p><p id="warning"></p></section>
 <noscript>Enable JavaScript to load the public report.</noscript>
 <div id="report" hidden>
-<div class="metrics" id="metrics"></div>
+<div class="metrics" id="metrics" aria-label="Candle Shops"></div>
 <nav aria-label="Views">
 <button data-view="overview" aria-pressed="true">Overview</button>
 <button data-view="young" aria-pressed="false">Young shops</button>
@@ -85,7 +88,27 @@ button.more{width:100%;margin:12px 0}.profileNote{margin:8px 0 0;color:var(--lig
 <button data-view="staffing" aria-pressed="false">Staffing</button>
 <button data-view="moves" aria-pressed="false">Star changes</button>
 <button data-view="shops" aria-pressed="false">Shops</button>
+<button data-view="industries" aria-pressed="false">Industries</button>
+<a href="recruit.html">Recruit ↗</a>
 </nav>
+<section id="industries" hidden>
+<h2>All industries</h2>
+<p id="industrySummary" role="status">Loading daily company totals…</p>
+<div class="filters">
+<label>Snapshot (TCT)<select id="marketDate"></select></label>
+<label>Industry<select id="industry"></select></label>
+<label>Sort by<select id="marketSort"><option value="weekly_income">Weekly sales</option><option value="daily_income">Daily sales</option><option value="daily_customers">Daily customers</option><option value="staff">Staff</option><option value="companies">Companies</option><option value="ten_star">10★ companies</option></select></label>
+</div>
+<p>Choose an industry to see its daily history. Figures include all listings. Revenue is gross.</p>
+<div id="marketTable"></div>
+<div class="card"><h2>Company directory</h2>
+<p>Load the selected day once to search companies. Staffing breakdowns remain exclusive to Candle Shops.</p>
+<div class="filters"><label>Name or company ID<input type="search" id="companySearch" placeholder="Search this date"></label>
+<label>Rating<select id="companyStars"><option value="">All ratings</option></select></label></div>
+<button id="loadDirectory">Load companies</button>
+<p class="summary" id="directoryStatus" role="status"></p>
+<div id="directory"></div></div>
+</section>
 <section id="overview">
 <div class="card"><h2>Weekly income by rating</h2><p>Tap a row to compare shops at that rating. Medians include inactive listings.</p>
 <div id="bars" class="bars"></div>
@@ -148,4 +171,4 @@ button.more{width:100%;margin:12px 0}.profileNote{margin:8px 0 0;color:var(--lig
 </section>
 </div></main>
 <footer>Public Torn API data · Scheduled daily at 00:43 TCT. Times may vary. Role checks run every three to seven days where available. Revenue is before expenses. The figures cannot establish a guaranteed promotion threshold. No API key is needed to view this page.</footer>
-<script src="history.js?v=2" defer></script><script src="watch.js?v=3" defer></script></body></html>
+<script src="history.js?v=2" defer></script><script src="industries.js?v=1" defer></script><script src="watch.js?v=4" defer></script></body></html>
