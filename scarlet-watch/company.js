@@ -7,7 +7,17 @@
  const status=s=>$('status').textContent=s;
  let key='',session=null,data,storage,history=[],catalogue,panel,busy=false,nextAt=0,lastAuto='',publicData,writing=false;
  const fields=[...$('assumptions').querySelectorAll('input')];
+ const resetExport=ChatReport.mount('company',include=>{
+   if(!data||busy)throw Error('loading');
+   const out={panel,book:catalogue};
+   if(include){
+     const m=estimate();if(!m)throw Error('inputs');
+     out.own={id:data.profile.id,point:E.point(data,m.estimate,m.inputs),history};
+   }
+   return out;
+ });
  function clearData(){
+   resetExport();
    data=null;storage=null;history=[];writing=false;
    $('workspace').hidden=true;
    for(const id of ['access','raw','summary','history','saved','public','model','result','name','role','team','news','income','apps','inventory'])$(id).replaceChildren();

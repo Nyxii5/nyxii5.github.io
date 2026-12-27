@@ -68,7 +68,7 @@ nav a{font-size:14px;text-decoration:none;text-align:center;padding:11px 4px;col
 nav a:hover{text-decoration:underline}#marketTable{margin-bottom:20px}#industrySummary{color:var(--gold)}
 @media(min-width:651px){nav button{font-size:14px;padding:10px 6px}}
 </style>
-</head>
+<link rel="stylesheet" href="chat.css"></head>
 <body>
 <header>
 <div class="line"><svg width="27" height="34" viewBox="0 0 30 38" aria-hidden="true"><path fill="#fd7166" d="M14 0C25 9 23 19 15 19 4 19 8 10 11 7c-1 4 1 5 1 5C15 9 15 5 14 0Z"/><path fill="#ffcf91" d="M16 10q-8 9-1 9 5-1 1-9Z"/><rect fill="#dd565f" x="8" y="21" width="14" height="13" rx="2"/><path d="M4 36h22M1 14l4 1m20 0 4-1" stroke="#ffcf91" stroke-width="2" stroke-linecap="round"/></svg><a href="../" style="color:inherit;font-size:16px" aria-label="Scarlet Watch · Back to Torn Command">Scarlet Watch</a></div>
@@ -79,6 +79,7 @@ nav a:hover{text-decoration:underline}#marketTable{margin-bottom:20px}#industryS
 <p id="status" role="status">Loading the latest public snapshot…</p><p id="archiveStatus" role="status"></p><p id="warning"></p></section>
 <noscript>Enable JavaScript to load the public report.</noscript>
 <div id="report" hidden>
+<div id="chatExport"></div>
 <div class="metrics" id="metrics" aria-label="Candle Shops"></div>
 <nav aria-label="Views">
 <button data-view="overview" aria-pressed="true">Overview</button>
@@ -173,4 +174,4 @@ nav a:hover{text-decoration:underline}#marketTable{margin-bottom:20px}#industryS
 </section>
 </div></main>
 <footer>Public Torn API data · Scheduled daily at 00:43 TCT. Times may vary. Role checks run every three to seven days where available. Revenue is before expenses. The figures cannot establish a guaranteed promotion threshold. No API key is needed to view this page.</footer>
-<script src="history.js?v=2" defer></script><script src="industries.js?v=1" defer></script><script src="watch.js?v=4" defer></script></body></html>
+<script src="history.js?v=2" defer></script><script src="industries.js?v=1" defer></script><script defer src="research.js?v=2"></script><script defer src="chat.js"></script><script defer src="watch.js?v=5"></script></body></html>

@@ -3,7 +3,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src https://api.torn.com https://raw.githubusercontent.com https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <title>My company · Scarlet Watch</title><link rel="stylesheet" href="research.css">
-<script defer src="research.js"></script><script defer src="employer.js"></script><script defer src="company.js"></script></head>
+<script defer src="research.js?v=2"></script><script defer src="chat.js"></script><script defer src="employer.js"></script><script defer src="company.js?v=2"></script><link rel="stylesheet" href="chat.css"></head>
 <body><header><a href="./">← Scarlet Watch</a><a href="profit.html">Profit estimates ↗</a><button id="clear">Clear session</button></header>
 <main><div class="over">Private workspace · Read only</div>
 <h1>My company</h1>
@@ -15,7 +15,7 @@
 <tr><td>Access</td><td>Use a dedicated <a target="_blank" rel="noopener noreferrer" href="https://www.torn.com/preferences.php#tab=api">Limited key ↗</a> or a Custom key for user job, jobpoints, workstats and company profile, employees, stock, news, applications and incomechart. Public keys only show basic data. Full access is unnecessary.</td></tr>
 <tr><td>Key storage</td><td>Held in tab memory until you clear or leave. Sent only to api.torn.com in the authorization header.</td></tr>
 <tr><td>Data storage</td><td>Session only by default. Optional encrypted daily totals stay in this browser for up to 365 saved dates per employer and key. No employee records, news, application text or API keys are saved.</td></tr>
-<tr><td>Sharing</td><td>Nobody else receives private results. GitHub serves the same public archive and stock catalogue to everyone. Your employer and key are never included in those requests.</td></tr>
+<tr><td>Sharing</td><td>No private results are sent by Scarlet Watch. An optional plaintext export can include company totals. Review it before sharing. GitHub serves the same public archive and stock catalogue to everyone. Your employer and key are never included in those requests.</td></tr>
 </tbody></table>
 <label>Torn API key<input type="password" id="key" placeholder="16 characters" maxlength="16" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
 <div class="flex"><label><input type="checkbox" id="save">Save daily totals on this device</label>
@@ -24,6 +24,7 @@
 <div class="flex"><button class="primary" id="load">Load my company</button><button id="stop" hidden>Stop</button></div>
 <p id="status" role="status" class="status">No key loaded.</p></section>
 <div id="workspace" hidden>
+<div id="chatExport"></div>
 <section class="panel"><div class="over" id="role"></div><h2 id="name"></h2><div id="summary"></div>
 <details><summary>Access report and returned fields</summary><div id="access"></div><div id="raw"></div></details></section>
 <section class="panel"><h2>Today’s operating estimate</h2><div id="model"></div>

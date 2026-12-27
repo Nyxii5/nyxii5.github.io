@@ -478,5 +478,6 @@ byId('stars').onchange=byId('sort').onchange=filterShops;
 byId('kind').onchange=filterMoves;
 byId('more').onclick=more;
 Industries.init();
+ChatReport.mount('overview',()=>({latest:current,ledger,watch:new Set(watched)}));
 byId('reload').onclick=load;
 load();

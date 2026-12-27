@@ -1,0 +1,12 @@
+#chatExport{margin:12px 0 18px;padding:13px 15px;border:1px solid #3b3740;background:#1b1920;border-radius:13px}
+#chatExport .chatLine{display:flex;align-items:center;flex-wrap:wrap;gap:8px 15px}
+#chatExport button{background:#fa8378;color:#291318;border:0;font-weight:700;font-size:14px;cursor:pointer;padding:9px 14px}
+#chatExport button:disabled{opacity:.65;cursor:progress}
+#chatExport .chatLine small{flex:1 1 210px}
+#chatExport small{font-size:13px;display:block;color:#c8c3cf;overflow-wrap:anywhere}
+#chatExport details{margin:6px 0 0;border:none;background:none;padding:0}
+#chatExport details summary{display:list-item;padding:5px 0;font-size:14px;color:#ffd19a;cursor:pointer}
+#chatExport details label{display:flex;align-items:center;gap:10px;min-height:38px;font-size:14px;color:#efedf2}
+#chatExport input{display:block;min-height:18px;width:18px;height:18px;margin:0;flex:none;accent-color:#fa8378}
+#chatExport a{color:#ffd19a;text-decoration:underline}
+#chatExport small[role=status]:not(:empty){margin-top:6px}

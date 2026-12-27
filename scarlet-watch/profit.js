@@ -29,12 +29,20 @@
  function focus(id){
    selected=id;$('industry').value=id;productInputs();render();
  }
+ const costs=()=>Object.fromEntries([...$('expenses').querySelectorAll('input')].map(x=>[x.id,+x.value]));
+ const criteria=()=>({period:numField('period'),star:$('star').value,age:numField('age'),minStaff:numField('minStaff'),days:numField('days')});
+ ChatReport.mount('profit',()=>{
+   if(!panel||!book)throw Error('loading');
+   if(inputs.some(x=>!x.validity.valid)||results.some(r=>!r.m))throw Error('inputs');
+   return {panel,book,scenario:{p:costs(),filter:criteria(),selected,weights:structuredClone(weights),
+     models:Object.fromEntries(results.map(r=>[r.id,r.m]))}};
+ });
  function render(){
    if(!panel)return;
    const fail=inputs.find(x=>!x.validity.valid);
    $('warning').textContent=fail?'Check the highlighted inputs before comparing results.':'';
    if(fail){$('detail').replaceChildren();$('list').replaceChildren();return;}
-   const p=Object.fromEntries([...$('expenses').querySelectorAll('input')].map(x=>[x.id,+x.value]));
+   const p=costs();
    results=Object.entries(book.types).map(([id,b])=>{
      const m=model(id,b.items),group=groups.get(id)||[];
      return {id,name:b.name,m,n:0,...compare(group,m,p)};
@@ -60,7 +68,7 @@
    if(!panel)return;
    $('days').max=$('period').value;
    if(numField('days')>numField('period'))$('days').value=$('period').value;
-   groups=cohort(panel,{period:numField('period'),star:$('star').value,age:numField('age'),minStaff:numField('minStaff'),days:numField('days')});
+   groups=cohort(panel,criteria());
    render();
  }
  $('industry').onchange=()=>focus($('industry').value);

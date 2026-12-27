@@ -48,3 +48,11 @@ The public runner reads /v2/torn/companies once a day for stock costs and RRP. I
 Private storage is off by default. An opt-in daily observation is keyed by UTC date and separated by employer and API key, with a maximum of 365 saved dates. The browser encrypts summaries using Web Crypto AES-GCM with an HKDF-derived key. No key, employee roster, application, news body or individual wages are persisted. Use a trusted device and erase stored history before retiring the API key. Clearing site data also removes this history. Refresh at 18:30 UTC requires a visible, connected tab. Private collection does not continue on GitHub. Public daily collection remains independent. The existing Actions secret must stay Public.
 
 Run all offline tests from the checkout with python3 -B .github/scarlet/test_watch.py and node --test .github/scarlet/test*.cjs.
+
+## Chat export
+
+Export chat .txt downloads one timestamped UTF-8 summary. Overview, Profit and My company share the same renderer. The default combines public company totals, recent promotions, young shops, staffing checks, watched companies and 7★ / 10★ industry estimates. Profit uses the active filters and product weights instead. Watched archive milestones are included when available on the main page. Daily detail adds rows for the watched shops and any selected employer over the public panel period. Missing days and partial totals are labelled. Public files must refer to the same snapshot date. No additional Torn requests are made by exporting.
+
+My company offers a separate unchecked option to include private company totals, estimated costs, the company name and ID, JP and recent saved totals. Downloaded files are plain text, including these optional figures. No credentials, individual staff records, applicants, news or recruitment lists are exported. Review before sharing. Clearing the session cancels pending downloads and revokes the temporary link. It does not delete an already downloaded file.
+
+Run node --test .github/scarlet/test_chat.cjs for the export tests.

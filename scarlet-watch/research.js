@@ -72,8 +72,8 @@ const Research=(()=>{
     return parent;
   }
   async function market(file){
-    if(!['panel.json.gz','catalogue.json'].includes(file))throw Error();
-    const root='Nyxii5/nyxii5.github.io/',path='days/market/'+file;
+    if(!['latest.json','panel.json.gz','catalogue.json'].includes(file))throw Error();
+    const root='Nyxii5/nyxii5.github.io/',path=file==='latest.json'?file:'days/market/'+file;
     const urls=['https://raw.githubusercontent.com/'+root+'scarlet-data/'+path,
       'https://api.github.com/repos/'+root+'contents/'+path+'?ref=scarlet-data'];
     for(const [i,url] of urls.entries()){
@@ -85,7 +85,7 @@ const Research=(()=>{
         if(new Uint8Array(bytes)[0]===31)
           bytes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
         const obj=JSON.parse(new TextDecoder().decode(bytes));
-        if(file==='panel.json.gz'?obj.version!==1||!obj.companies||!obj.dates?.length:!obj.types)throw Error();
+        if(file==='latest.json'?!obj.shops?.length||!obj.date:file==='panel.json.gz'?obj.version!==1||!obj.companies||!obj.dates?.length:!obj.types)throw Error();
         return obj;
       }catch(e){if(i)throw e;}
     }
