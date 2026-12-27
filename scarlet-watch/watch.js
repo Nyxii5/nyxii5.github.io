@@ -234,13 +234,24 @@ function historyPanel(h){
     for(const c of [...h.checks].reverse()) box.append(element('p',c.date+' · '+short(c.weekly)+' / week'),element('div',rolesText(c.roles)));
   }
   const toggle=element('button','Show daily ledger','more'),holder=element('div');
+  toggle.setAttribute('aria-expanded','false');
   holder.hidden=true;
   toggle.onclick=()=>{
     holder.hidden=!holder.hidden;
+    toggle.setAttribute('aria-expanded',String(!holder.hidden));
     toggle.textContent=holder.hidden?'Show daily ledger':'Hide daily ledger';
-    if(!holder.hidden && !holder.children.length)
-      holder.append(table(['Date','Age','★','Staff','Daily','Cumulative','7 days'],[...h.points].reverse().map(p=>
-        [p.date,p.age,p.stars,p.staff,money(p.daily),money(p.total),money(p.weekly)])));
+    if(!holder.hidden && !holder.children.length){
+      const order=element('button','Newest first'),rows=element('div');
+      let oldest=true;
+      function renderLedger(){
+        const series=oldest?h.points:[...h.points].reverse();
+        rows.replaceChildren(table(['Date','Age','★','Staff','Daily','Cumulative','7 days'],series.map(p=>
+          [p.date,p.age,p.stars,p.staff,money(p.daily),money(p.total),money(p.weekly)])));
+        order.textContent=oldest?'Show newest first':'Show oldest first';
+      }
+      order.onclick=()=>{oldest=!oldest;renderLedger();};
+      renderLedger();holder.append(order,rows);
+    }
   };
   box.append(toggle,holder);
   return box;
@@ -352,8 +363,42 @@ async function download(path,rev,parse){
     }catch(error){if(i)throw error;}
   }
 }
+// Older latest.json publications have no monthly index. Reconstruct only their
+// declared 28-day window, including counts on the date actually checked.
+async function legacyHistory(data){
+  const names={},dates={},work=[];
+  for(let i=0;i<28;i++) work.push(Archive.iso(Date.parse(data.date)-i*86400000));
+  const checked=new Map();
+  for(const s of data.shops){
+    if(s.roster)checked.set(s.roster.date+'/'+s.id,s.roster.counts);
+  }
+  let completed=0;
+  async function worker(){
+    while(work.length){
+      const date=work.pop();
+      try{
+        const rows=date===data.date?data.shops:
+          await download('days/'+date+'.json.gz',null,obj=>Object.values(obj));
+        dates[date]=rows.map(s=>{
+          const record=[s.id,s.days_old,s.rating,s.employees_hired,s.daily_income,s.weekly_income];
+          const roles=checked.get(date+'/'+s.id);
+          if(roles)record.push(roles);
+          return record;
+        });
+        for(const s of rows)if(!names[s.id]||names[s.id].date<date)names[s.id]={name:s.name,date};
+      }catch{
+        delete dates[date];
+      }
+      byId('archiveStatus').textContent='Reading original daily files · '+(++completed)+' / 28';
+    }
+  }
+  await Promise.all(Array.from({length:4},worker));
+  if(Object.keys(dates).length!==data.coverage)throw Error('Incomplete daily files');
+  for(const id of Object.keys(names))names[id]=names[id].name;
+  return Archive.build([{names,dates}],data.date);
+}
 async function readHistory(data){
-  if(!data.archive?.length)throw Error('Awaiting the first monthly archive');
+  if(!data.archive?.length)return legacyHistory(data);
   const months=await Promise.all(data.archive.map(({month,rev,count})=>{
     if(!/^\d{4}-\d\d$/.test(month)||!/^\w{16}$/.test(rev))throw Error('Invalid month');
     return download('days/months/'+month+'.json.gz',rev,part=>{
@@ -375,11 +420,12 @@ async function load(){
       return d;
     });
     info.textContent='Checking the full archive…';
+    if(!current) byId('status').textContent='Snapshot '+data.date+' TCT · Preparing histories';
     let next;
     try{
       next=await readHistory(data);
       info.textContent=next.dates[0]+' to '+data.date+' · '+number(next.dates.length)+' dates · '+
-        number(next.profiles.size)+' shops tracked · '+[...next.profiles.values()].filter(h=>h.points[0].age===0).length+' seen at day zero';
+        number(next.profiles.size)+' shops tracked · '+[...next.profiles.values()].filter(h=>h.points[0].age===0).length+' seen at day zero'+(data.archive?.length?'':' · Original 28-day window');
     }catch(error){
       if(ledger){info.textContent='Archive refresh failed. Keeping the last complete report. Try Refresh again shortly.';return;}
       info.textContent='Historical views unavailable. '+error.message+'. Try Refresh again shortly.';
