@@ -19,6 +19,9 @@ class Fake:
 
     def fetch(self, path, **params):
         self.calls.append(path)
+        if path == "torn/companies":
+            return json.dumps({"companies": [{"id":8, "name":"Candle Shop", "cost":500000,
+                 "stock":[dict(id=1, name="Candle", cost=2, rrp=4, secret="hidden-name")]}]})
         if path == "snapshot":
             date = dt.datetime.fromtimestamp(params["timestamp"], collect.UTC).date()
             age = (TODAY - date).days
@@ -120,6 +123,12 @@ class Tests(unittest.TestCase):
             self.assertEqual(index['dates'][str(TODAY)]['8']['companies'],2)
             self.assertEqual(index['dates'][str(TODAY)]['10']['companies'],1)
             self.assertEqual(index['dates'][str(TODAY)]['8']['daily_income'],1954031)
+            panel = json.loads(gzip.decompress((market/"panel.json.gz").read_bytes()))
+            self.assertEqual(panel['missing'], index['missing'])
+            self.assertEqual(len(panel['companies']['1']['days']), 29)
+            self.assertEqual(panel['companies']['3']['days'][-1], [29,10,10,1954031,5125,250])
+            prices = json.loads((market/"catalogue.json").read_bytes())
+            self.assertEqual(prices['types']['8']['items'], [dict(id=1,name="Candle",cost=2,rrp=4)])
             old.unlink()
             api.calls.clear()
             collect.run(root,api,TODAY)

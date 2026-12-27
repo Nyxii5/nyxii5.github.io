@@ -46,8 +46,9 @@ class Torn:
 
     def fetch(self, path, **params):
         query = urllib.parse.urlencode(dict(comment="ScarletWatch", **params))
+        endpoint = path if path == "torn/companies" else "company/" + path
         request = urllib.request.Request(
-            "https://api.torn.com/v2/company/" + path + "?" + query,
+            "https://api.torn.com/v2/" + endpoint + "?" + query,
             headers={"Authorization": "ApiKey " + self.key, "User-Agent": "ScarletWatch/2.0"})
         for attempt in range(3):
             time.sleep(max(0, self.next_at - time.monotonic()))
@@ -235,6 +236,56 @@ def market_days(history, api, day):
     return snapshots
 
 
+def catalogue(raw):
+    """Only public costs and recommended prices. No personal company selections."""
+    result = {}
+    for company in json.loads(raw)["companies"]:
+        key = str(company["id"])
+        if not key.isdecimal() or key in result:
+            raise ValueError("invalid company type")
+        items = []
+        for row in company["stock"]:
+            item = {field: row[field] for field in ("id", "name", "cost", "rrp")}
+            if any(type(item[field]) is not int or item[field] < 0 for field in ("cost", "rrp")):
+                raise ValueError("invalid stock price")
+            items.append(item)
+        result[key] = dict(name=company["name"], startup=company["cost"], items=items)
+    if TYPE not in result or not result[TYPE]["items"]:
+        raise ValueError("empty catalogue")
+    return result
+
+
+def economics(folder, api, day):
+    """Rebuild the public rolling panel, without inferring zeroes for absent dates."""
+    prices = folder / "catalogue.json"
+    old = json.loads(prices.read_bytes()) if prices.exists() else {}
+    if old.get("date") != str(day):
+        try:
+            types = catalogue(api.fetch("torn/companies"))
+            info = dict(date=str(day), types=types)
+            prices.write_bytes(packed(info))
+        except (Failed, Missing, ValueError, TypeError, KeyError) as exc:
+            print("::warning::Stock catalogue unavailable. Retaining previous prices.", type(exc).__name__)
+    dates = [str(day - i * DAY) for i in reversed(range(30))]
+    companies = {}
+    gaps = []
+    for i, label in enumerate(dates):
+        path = folder / (label + ".json.gz")
+        if not path.exists():
+            gaps.append(label)
+            continue
+        for ident, c in json.loads(gzip.decompress(path.read_bytes())).items():
+            if ident not in companies or companies[ident]["type"] != c["type"]:
+                companies[ident] = dict(type=c["type"], days=[])
+            company = companies[ident]
+            company["name"] = c["name"]
+            company["days"].append([i, c["rating"], c["employees_hired"],
+                                    c["daily_income"], c["daily_customers"], c["days_old"]])
+    raw = packed(dict(version=1, dates=dates, missing=gaps, companies=companies))
+    (folder / "panel.json.gz").write_bytes(gzip.compress(raw, compresslevel=5, mtime=0))
+    print("Public economics panel:", len(companies), "companies,", len(dates)-len(gaps), "dates")
+
+
 def run(root, api, day):
     # Daily files are append-only. Store the minimum public subset, never raw API responses.
     history = root / "days"
@@ -279,6 +330,7 @@ def run(root, api, day):
     payload = packed(dict(version=1, date=str(day), coverage=len(snapshots), shops=shops, moves=moves,
                           archive=archive(history, day)))
     dest.write_bytes(payload)
+    economics(history / "market", api, day)
     print(len(shops), "shops,", len(moves), "observed changes,", len(roles), "role summaries")
 
 
