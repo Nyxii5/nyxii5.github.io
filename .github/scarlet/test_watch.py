@@ -62,6 +62,38 @@ class Tests(unittest.TestCase):
             with self.assertRaises(collect.Failed):
                 collect.run(folder, api, TODAY - collect.DAY)
 
+    def test_monthly_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            row = dict(id=42, name="Old", days_old=0, rating=0, employees_hired=3,
+                       daily_income=20, weekly_income=99)
+            def write(day, obj):
+                (root / (day + '.json.gz')).write_bytes(gzip.compress(collect.packed(obj)))
+            write("2026-10-31", {"42": row})
+            write("2026-12-25", {"42": dict(row, name="New", days_old=55)})
+            write("2026-12-25.roles", {"42": {"Salesperson": 3}})
+            write("2026-12-27", {"42": row})
+            m = collect.archive(root, TODAY)
+            self.assertEqual([a['month'] for a in m], ['2026-10', '2026-12'])
+            self.assertEqual(m, collect.archive(root, TODAY))
+            data = json.loads(gzip.decompress((root/'months/2026-12.json.gz').read_bytes()))
+            self.assertEqual(data['names'], {'42': 'New'})
+            self.assertEqual(data['dates'], {'2026-12-25': [[42,55,0,3,20,99,{'Salesperson':3}]]})
+            write("2026-12-24", {"42": row})
+            new = collect.archive(root, TODAY)
+            self.assertNotEqual(new[1]['rev'], m[1]['rev'])
+            self.assertEqual(new[1]['count'], 2)
+
+    def test_priority(self):
+        shops = {'1': dict(days_old=0, rating=0, employees_hired=0),
+                 '2': dict(days_old=160, rating=5, employees_hired=9),
+                 '3': dict(days_old=500, rating=6, employees_hired=10)}
+        seen = {k: {'date':'2026-12-23'} for k in ['2','3']}
+        self.assertEqual(collect.roster_queue(shops, seen, TODAY), ['1','2'])
+        seen['1'] = {'date':str(TODAY)}
+        self.assertEqual(collect.roster_queue(shops, seen, TODAY), ['2'])
+        self.assertIn('3', collect.roster_queue(shops, seen, TODAY+4*collect.DAY))
+
     def test_invalid(self):
         for txt in ('', 'id,name\n', HEADER, '{"error":{"code":2}}'):
             with self.assertRaises(collect.Failed):

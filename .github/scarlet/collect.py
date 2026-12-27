@@ -2,6 +2,7 @@
 import csv
 import datetime as dt
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -119,6 +120,61 @@ def packed(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
 
 
+def archive(history, day):
+    """Build monthly downloads from the authoritative daily files, including late backfills."""
+    folders = history / "months"
+    folders.mkdir(exist_ok=True)
+    groups = {}
+    for path in sorted(history.glob("????-??-??.json.gz")):
+        date = path.name[:10]
+        if date <= str(day):
+            groups.setdefault(date[:7], []).append((date, path))
+    manifest = []
+    for month, paths in groups.items():
+        names, dates = {}, {}
+        for date, path in paths:
+            rows = json.loads(gzip.decompress(path.read_bytes()))
+            check = history / f"{date}.roles.json.gz"
+            roles = json.loads(gzip.decompress(check.read_bytes())) if check.exists() else {}
+            records = []
+            for ident, shop in rows.items():
+                names[ident] = shop["name"]
+                point = [shop[k] for k in ("id", "days_old", "rating", "employees_hired",
+                                            "daily_income", "weekly_income")]
+                if ident in roles:
+                    point.append(roles[ident])
+                records.append(point)
+            dates[date] = records
+        # The client checks the revision before joining cached files to the current report.
+        contents = packed(dict(names=names, dates=dates))
+        rev = hashlib.sha256(contents).hexdigest()[:16]
+        dest = folders / f"{month}.json.gz"
+        dest.write_bytes(gzip.compress(contents, compresslevel=5, mtime=0))
+        manifest.append(dict(month=month, rev=rev, count=len(paths)))
+    return manifest
+
+
+def roster_queue(latest, roles, day):
+    # Keep weekly coverage. Give new entrants and fast-growing teams earlier checks.
+    queue = []
+    for ident, shop in latest.items():
+        age = shop["days_old"]
+        fast = age <= 180 and shop["employees_hired"] >= 8
+        seen = roles.get(ident, {}).get("date")
+        if seen:
+            elapsed = (day - dt.date.fromisoformat(seen)).days
+            if elapsed < (3 if fast or age <= 30 else 7):
+                continue
+            priority = 0 if elapsed >= 7 else 2
+        elif age <= 30 or fast or shop["rating"] == 10 or int(ident) % 7 == day.weekday():
+            priority = 1
+        else:
+            continue
+        queue.append((priority, seen or "", age, -shop["rating"], ident))
+    # Leave room for retries and snapshot requests inside the runner time limit.
+    return [r[-1] for r in sorted(queue)[:350]]
+
+
 def run(root, api, day):
     # Daily files are append-only. Store the minimum public subset, never raw API responses.
     history = root / "days"
@@ -149,16 +205,14 @@ def run(root, api, day):
     latest = snapshots[day]
     old = {str(row["id"]): row for row in previous.get("shops", [])}
     roles = {ident: row["roster"] for ident, row in old.items() if row.get("roster") and ident in latest}
-    due = []
-    for ident, shop in latest.items():
-        seen = roles.get(ident, {}).get("date")
-        if (seen and seen <= str(day - 7 * DAY)) or (
-                not seen and (shop["rating"] == 10 or int(ident) % 7 == day.weekday())):
-            due.append(ident)
-    print(len(due), "rosters due")
     roster_path = history / f"{day}.roles.json.gz"
     checked = json.loads(gzip.decompress(roster_path.read_bytes())) if roster_path.exists() else {}
-    for ident in sorted(due, key=lambda k: (roles.get(k, {}).get("date", ""), -latest[k]["rating"], k)):
+    for ident, counts in checked.items():
+        if ident in latest:
+            roles[ident] = {"date": str(day), "counts": counts}
+    due = roster_queue(latest, roles, day)
+    print(len(due), "rosters due")
+    for ident in due:
         try:
             counts = role_counts(api.fetch(f"{ident}/employees"))
         except Missing:
@@ -180,7 +234,8 @@ def run(root, api, day):
     for ident, row in sorted(latest.items(), key=lambda pair: (-pair[1]["weekly_income"], pair[1]["id"])):
         trail = [snapshots.get(day - i * DAY, {}).get(ident, {}).get("weekly_income") for i in range(27, -1, -1)]
         shops.append(dict(row, roster=roles.get(ident), trail=trail))
-    payload = packed(dict(version=1, date=str(day), coverage=len(snapshots), shops=shops, moves=moves))
+    payload = packed(dict(version=1, date=str(day), coverage=len(snapshots), shops=shops, moves=moves,
+                          archive=archive(history, day)))
     dest.write_bytes(payload)
     print(len(shops), "shops,", len(moves), "observed changes,", len(roles), "role summaries")
 
