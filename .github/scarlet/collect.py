@@ -44,10 +44,10 @@ class Torn:
         self.open = urllib.request.build_opener(NoRedirect()).open
         self.next_at = 0
 
-    def fetch(self, path, **params):
+    def fetch(self, path, section="company", **params):
         query = urllib.parse.urlencode(dict(comment="ScarletWatch", **params))
         request = urllib.request.Request(
-            "https://api.torn.com/v2/company/" + path + "?" + query,
+            "https://api.torn.com/v2/" + section + ("/" + path if path else "") + "?" + query,
             headers={"Authorization": "ApiKey " + self.key, "User-Agent": "ScarletWatch/2.0"})
         for attempt in range(3):
             time.sleep(max(0, self.next_at - time.monotonic()))
@@ -67,7 +67,7 @@ class Torn:
                     obj = json.loads(raw)
                     if "error" in obj:
                         code = obj["error"].get("code")
-                        if code == 6:
+                        if code in (6, 30):
                             raise Missing
                         raise Failed(f"Torn API error {code if isinstance(code, int) else '?'}. Stopping.")
                 return raw
@@ -80,13 +80,12 @@ def parse(raw):
     reader = csv.DictReader(io.StringIO(raw, newline=""))
     if not set(FIELDS + ["type"]).issubset(reader.fieldnames or []):
         raise Failed("Unexpected snapshot header.")
-    shops = {}
+    market = {}
     for row in reader:
-        if row["type"].strip().lower() not in (TYPE, "candle shop"):
-            continue
-        if None in row:
+        if None in row or None in row.values() or not row["type"].strip():
             raise Failed("Malformed snapshot row.")
-        record = {}
+        kind = row["type"].strip()
+        record = {"type": int(kind) if kind.isdecimal() else kind}
         for key in FIELDS:
             value = row[key]
             if key == "name":
@@ -96,12 +95,12 @@ def parse(raw):
             else:
                 record[key] = int(value)
         ident = str(record["id"])
-        if ident in shops or not 0 <= record["rating"] <= 10 or record["id"] <= 0:
+        if ident in market or not 0 <= record["rating"] <= 10 or record["id"] <= 0:
             raise Failed("Invalid or duplicate company.")
-        shops[ident] = record
-    if not shops:
+        market[ident] = record
+    if not any(str(r["type"]).lower() in (TYPE, "candle shop") for r in market.values()):
         raise Failed("No Candle Shops returned. Keeping previous results.")
-    return shops
+    return market
 
 
 def role_counts(raw):
@@ -175,6 +174,92 @@ def roster_queue(latest, roles, day):
     return [r[-1] for r in sorted(queue)[:350]]
 
 
+def candle_rows(market):
+    return {ident: {k: row[k] for k in FIELDS} for ident, row in market.items()
+            if str(row["type"]).lower() in (TYPE, "candle shop")}
+
+
+def market_summary(rows):
+    groups = {}
+    for row in rows.values():
+        bucket = groups.setdefault(str(row["type"]), dict(companies=0, daily_income=0,
+                                   weekly_income=0, daily_customers=0, staff=0, ten_star=0))
+        bucket["companies"] += 1
+        bucket["daily_income"] += row["daily_income"]
+        bucket["weekly_income"] += row["weekly_income"]
+        bucket["daily_customers"] += row["daily_customers"]
+        bucket["staff"] += row["employees_hired"]
+        bucket["ten_star"] += int(row["rating"] == 10)
+    return groups
+
+
+def market_days(history, api, day):
+    # Re-fetch old Candle-only dates once. One CSV serves both archives thereafter.
+    folder = history / "market"
+    folder.mkdir(exist_ok=True)
+    index = folder / "index.json"
+    totals = json.loads(index.read_bytes())["dates"] if index.exists() else {}
+    snapshots = {}
+    missing = []
+    for i in range(30):
+        date = day - DAY * i
+        label = str(date)
+        path = history / f"{date}.json.gz"
+        full = folder / path.name
+        all_rows = None
+        if not full.exists():
+            stamp = int(dt.datetime.combine(date, dt.time(0, 5), tzinfo=UTC).timestamp())
+            try:
+                all_rows = parse(api.fetch("snapshot", timestamp=stamp))
+            except Missing:
+                if not i:
+                    raise Failed("Today's snapshot is unavailable. Retry the workflow later.")
+                print("No market file for", date)
+                missing.append(label)
+                totals.pop(label, None)
+            else:
+                full.write_bytes(gzip.compress(packed(all_rows), compresslevel=6, mtime=0))
+                totals[label] = market_summary(all_rows)
+                print(date, len(all_rows), "companies across", len(totals[label]), "types")
+        if full.exists() and (label not in totals or not path.exists()):
+            if all_rows is None:
+                all_rows = json.loads(gzip.decompress(full.read_bytes()))
+            if label not in totals:
+                totals[label] = market_summary(all_rows)
+            if not path.exists():
+                path.write_bytes(gzip.compress(packed(candle_rows(all_rows)), mtime=0))
+        if i < 28 and path.exists():
+            snapshots[date] = json.loads(gzip.decompress(path.read_bytes()))
+    index.write_bytes(packed(dict(version=1, date=str(day), dates=dict(sorted(totals.items())),
+                                  missing=sorted(missing))))
+    return snapshots
+
+
+def recruitment_check(api):
+    # First deployment only. Check CSV compatibility without logging or retaining player data.
+    csv_rows = csv.DictReader(io.StringIO(api.fetch("snapshot", section="user"), newline=""))
+    if not {"id","name","job","company","level","signed_up","fed","time_played","awards"}.issubset(csv_rows.fieldnames or []):
+        raise Failed("Unexpected user header.")
+    count = total = malformed = 0
+    example = None
+    for r in csv_rows:
+        total += 1
+        if None in r or None in r.values() or not r["id"].isdigit() or not r["signed_up"].isdigit():
+            malformed += 1
+            continue
+        if r["company"].strip().lower() in ("", "0", "none", "null") and r["job"].strip().lower() in (
+                "", "0", "none", "null", "unemployed") and r["fed"].strip().lower() in ("", "0", "false"):
+            count += 1
+            if not example:
+                example = r["id"]
+    print("Recruitment schema check, rows / candidates / malformed:", total, count, malformed)
+    if example:
+        result = json.loads(api.fetch("", section="user", id=example, selections="profile,job"))
+        ok = (str(result["profile"]["id"]) == example and "job" in result and
+              isinstance(result["profile"]["last_action"]["timestamp"], int))
+        print("Public profile and job schema valid:", ok)
+
+
 def run(root, api, day):
     # Daily files are append-only. Store the minimum public subset, never raw API responses.
     history = root / "days"
@@ -183,25 +268,8 @@ def run(root, api, day):
     previous = json.loads(dest.read_bytes()) if dest.exists() else {}
     if previous.get("date", "") > str(day):
         raise Failed("Refusing to publish an older report.")
-    snapshots = {}
-    for i in range(28):
-        date = day - DAY * i
-        path = history / f"{date}.json.gz"
-        if path.exists():
-            snapshots[date] = json.loads(gzip.decompress(path.read_bytes()))
-            continue
-        stamp = int(dt.datetime.combine(date, dt.time(0, 5), tzinfo=UTC).timestamp())
-        try:
-            rows = parse(api.fetch("snapshot", timestamp=stamp))
-        except Missing:
-            if not i:
-                raise Failed("Today's snapshot is unavailable. Retry the workflow later.")
-            print("No file for", date)
-            continue
-        snapshots[date] = rows
-        path.write_bytes(gzip.compress(packed(rows), mtime=0))
-        print(date, len(rows), "shops")
-
+    initial = not (history / "market" / "index.json").exists()
+    snapshots = market_days(history, api, day)
     latest = snapshots[day]
     old = {str(row["id"]): row for row in previous.get("shops", [])}
     roles = {ident: row["roster"] for ident, row in old.items() if row.get("roster") and ident in latest}
@@ -237,6 +305,11 @@ def run(root, api, day):
     payload = packed(dict(version=1, date=str(day), coverage=len(snapshots), shops=shops, moves=moves,
                           archive=archive(history, day)))
     dest.write_bytes(payload)
+    if initial and os.environ.get("GITHUB_EVENT_NAME") == "push" and isinstance(api, Torn):
+        try:
+            recruitment_check(api)
+        except Exception as exc:
+            print("::warning::Recruitment validation unavailable:", type(exc).__name__)
     print(len(shops), "shops,", len(moves), "observed changes,", len(roles), "role summaries")
 
 

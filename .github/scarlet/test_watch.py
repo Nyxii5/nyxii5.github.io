@@ -94,6 +94,38 @@ class Tests(unittest.TestCase):
         self.assertEqual(collect.roster_queue(shops, seen, TODAY), ['2'])
         self.assertIn('3', collect.roster_queue(shops, seen, TODAY+4*collect.DAY))
 
+    def test_market_migration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            history = root / 'days'
+            history.mkdir()
+            old = history / f'{TODAY}.json.gz'
+            row = collect.candle_rows(collect.parse(Fake().fetch("snapshot", timestamp=int(
+                dt.datetime.combine(TODAY, dt.time(), tzinfo=collect.UTC).timestamp()))))
+            old.write_bytes(gzip.compress(collect.packed(row), mtime=0))
+            before = old.read_bytes()
+            api = Fake()
+            collect.run(root,api,TODAY)
+            self.assertEqual(old.read_bytes(), before)
+            self.assertEqual(api.calls.count('snapshot'),30)
+            self.assertNotIn('1/employees',api.calls)
+            market = history / 'market'
+            data = json.loads(gzip.decompress((market / old.name).read_bytes()))
+            self.assertEqual(set(data), {'1','2','3'})
+            self.assertEqual(data['1']['type'],10)
+            self.assertEqual(set(data['1']),set(collect.FIELDS+['type']))
+            index = json.loads((market/'index.json').read_bytes())
+            self.assertEqual(len(index['dates']),29)
+            self.assertEqual(index['missing'],[str(TODAY-2*collect.DAY)])
+            self.assertEqual(index['dates'][str(TODAY)]['8']['companies'],2)
+            self.assertEqual(index['dates'][str(TODAY)]['10']['companies'],1)
+            self.assertEqual(index['dates'][str(TODAY)]['8']['daily_income'],1954031)
+            old.unlink()
+            api.calls.clear()
+            collect.run(root,api,TODAY)
+            self.assertEqual(old.read_bytes(),before)
+            self.assertEqual(api.calls,['snapshot'])
+
     def test_invalid(self):
         for txt in ('', 'id,name\n', HEADER, '{"error":{"code":2}}'):
             with self.assertRaises(collect.Failed):
